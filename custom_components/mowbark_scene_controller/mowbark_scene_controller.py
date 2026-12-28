@@ -9,14 +9,13 @@ from homeassistant.core import HomeAssistant, callback, Event, EventStateChanged
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.entity import Entity
-from homeassistant.const import CONF_DEVICE_ID, EVENT_STATE_CHANGED, ATTR_ENTITY_ID, SERVICE_TURN_ON, ATTR_DEVICE_ID, \
-    SERVICE_TOGGLE, STATE_ON, STATE_OFF
+from homeassistant.const import CONF_DEVICE_ID, EVENT_STATE_CHANGED, ATTR_ENTITY_ID, SERVICE_TURN_ON, \
+    SERVICE_TOGGLE, STATE_ON, STATE_OFF, CommonServiceArgument
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import device_registry as dr
 from homeassistant.components.event.const import DOMAIN as EVENT_DOMAIN
 from homeassistant.components.light.const import DOMAIN as LIGHT_DOMAIN
-from homeassistant.components.zwave_js.const import DOMAIN as ZWAVEJS_DOMAIN, SERVICE_SET_CONFIG_PARAMETER, \
-    ATTR_CONFIG_VALUE, ATTR_CONFIG_PARAMETER
+from homeassistant.components.zwave_js.const import DOMAIN as ZWAVEJS_DOMAIN, ZWaveJSService, ZWaveJSServiceArgument
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.components.light import ATTR_EFFECT, ATTR_BRIGHTNESS_STEP
 from .const import CONF_LIGHT_ID, CONF_SCENES, WIZ_SCENE_CONTROLLER_COLOR_VALUES, SCENE_CONTROLLER_COLOR_PARAMETERS, \
@@ -88,18 +87,18 @@ class MowbarkSceneControllerEntity(Entity):
             onoff_value = SCENE_CONTROLLER_ONOFF_VALUES[ALWAYS_ON]
             if conf_key not in self.last_led_color_parameters or self.last_led_color_parameters[conf_key] != color_value:
                 self.last_led_color_parameters[conf_key] = color_value
-                yield self.hass.services.async_call(ZWAVEJS_DOMAIN, SERVICE_SET_CONFIG_PARAMETER,
-                                                    {ATTR_DEVICE_ID: self.scene_controller_device_id,
-                                                     ATTR_CONFIG_PARAMETER: color_parameter,
-                                                     ATTR_CONFIG_VALUE: color_value})
+                yield self.hass.services.async_call(ZWAVEJS_DOMAIN, ZWaveJSService.SET_CONFIG_PARAMETER,
+                                                    {CommonServiceArgument.DEVICE_ID: self.scene_controller_device_id,
+                                                     ZWaveJSServiceArgument.PARAMETER: color_parameter,
+                                                     ZWaveJSServiceArgument.VALUE: color_value})
         else:
             onoff_value = SCENE_CONTROLLER_ONOFF_VALUES[ALWAYS_OFF]
         if conf_key not in self.last_led_onoff_parameters or self.last_led_onoff_parameters[conf_key] != onoff_value:
             self.last_led_onoff_parameters[conf_key] = onoff_value
-            yield self.hass.services.async_call(ZWAVEJS_DOMAIN, SERVICE_SET_CONFIG_PARAMETER,
-                                                {ATTR_DEVICE_ID: self.scene_controller_device_id,
-                                                 ATTR_CONFIG_PARAMETER: onoff_parameter,
-                                                 ATTR_CONFIG_VALUE: onoff_value})
+            yield self.hass.services.async_call(ZWAVEJS_DOMAIN, ZWaveJSService.SET_CONFIG_PARAMETER,
+                                                {CommonServiceArgument.DEVICE_ID: self.scene_controller_device_id,
+                                                 ZWaveJSServiceArgument.PARAMETER: onoff_parameter,
+                                                 ZWaveJSServiceArgument.VALUE: onoff_value})
 
     def _get_conf_color_value(self, conf_key) -> str | None:
         if conf_key in self.scenes:
