@@ -55,8 +55,11 @@ class MowbarkSceneControllerEntity(Entity):
         scene_controller_entities = er.async_entries_for_device(entity_registry, self.scene_controller_device_id)
 
         for entity in scene_controller_entities:
-            if entity.domain == EVENT_DOMAIN and entity.object_id_base.startswith("Scene "):
-                self.scene_entity_ids[entity.entity_id] = entity.object_id_base
+            object_id = entity.object_id_base
+            if object_id == "Switch Button":
+                object_id = "Button 5"
+            if entity.domain == EVENT_DOMAIN and object_id.startswith("Button "):
+                self.scene_entity_ids[entity.entity_id] = int(object_id[7:])
 
         scene_controller_config_entry = self._get_scene_controller_config_entry()
         self.async_on_remove(
@@ -207,8 +210,7 @@ class MowbarkSceneControllerEntity(Entity):
                 _LOGGER.warning(f"Unknown event: {event_type}")
                 return
             if entity_id in self.scene_entity_ids:
-                original_name = self.scene_entity_ids[entity_id]
-                scene_idx = int(original_name[6:])
+                scene_idx = self.scene_entity_ids[entity_id]
                 await handler(scene_idx)
             else:
                 _LOGGER.warning(f"Unknown entity id: {entity_id}")
